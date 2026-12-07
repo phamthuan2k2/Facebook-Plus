@@ -32,7 +32,7 @@ jobs:
   build:
     name: Inject tweak into IPA
     # macOS so Theos uses Xcode's toolchain and iOS SDK directly.
-    runs-on: macos-26
+    runs-on: macos-26-intel
     permissions:
       contents: write
     env:
