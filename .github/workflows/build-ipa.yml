@@ -92,12 +92,23 @@ jobs:
             exit 1
           fi
           original="${ipas[0]}"
+          saved_dir=$(mktemp -d "${RUNNER_TEMP}/fbplus-first-build.XXXXXX")
           python3 scripts/remove_ipa_url_types.py test/com.facebook.Facebook.ipa test/no-url-types.ipa
           mv test/no-url-types.ipa test/com.facebook.Facebook.ipa
-          mv "$original" "${original%.ipa}-standard.ipa"
+          standard_name="$(basename "${original%.ipa}-standard.ipa")"
+          mv "$original" "$saved_dir/$standard_name"
+          for package in packages/*.deb packages/*-TrollFools.zip; do
+            mv "$package" "$saved_dir/"
+          done
           python3 build.py --rootless --ipa
           test -f "$original"
           mv "$original" "${original%.ipa}-no-url-types.ipa"
+          mv "$saved_dir/$standard_name" packages/
+          for package in "$saved_dir"/*.deb "$saved_dir"/*-TrollFools.zip; do
+            mv "$package" packages/
+          done
+          test -f "packages/$standard_name"
+          test -f "${original%.ipa}-no-url-types.ipa"
 
       - name: Collect build outputs
         id: meta
