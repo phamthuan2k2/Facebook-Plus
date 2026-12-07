@@ -128,6 +128,8 @@ it that way and do not publish it.
 The workflow reuses [`build.py`](build.py) in the cloud to inject the tweak, custom
 app-icons, and the bundled **Open in Facebook** Safari extension, all fakesigned for sideloading.
 
+The draft contains `*-standard.ipa` with the original URL schemes and `*-no-url-types.ipa` with `CFBundleURLTypes` removed from the main app before injection. The latter avoids registering those schemes, but links and login callbacks that depend on them may no longer open this copy. Sideloading tools may modify the IPA during signing.
+
 ## 🛠️ Building from Source & Automated Injection
 
 This project requires [Theos](https://theos.dev) to build. Ensure you have it installed and configured.

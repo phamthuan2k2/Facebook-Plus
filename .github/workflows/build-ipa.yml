@@ -80,6 +80,25 @@ jobs:
         # release; --ipa injects the rootless build into the downloaded IPA.
         run: python3 build.py --all --ipa
 
+      - name: Build IPA without URL schemes
+        env:
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ipas=(packages/*-rootless.ipa)
+          if (( ${#ipas[@]} != 1 )); then
+            echo "::error::Expected exactly one original injected IPA."
+            exit 1
+          fi
+          original="${ipas[0]}"
+          python3 scripts/remove_ipa_url_types.py test/com.facebook.Facebook.ipa test/no-url-types.ipa
+          mv test/no-url-types.ipa test/com.facebook.Facebook.ipa
+          mv "$original" "${original%.ipa}-standard.ipa"
+          python3 build.py --rootless --ipa
+          test -f "$original"
+          mv "$original" "${original%.ipa}-no-url-types.ipa"
+
       - name: Collect build outputs
         id: meta
         run: |
